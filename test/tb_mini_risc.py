@@ -8,6 +8,7 @@ from cocotb.clock import Clock
 TIME_UNIT = "ns"
 CLOCK_PERIOD = 10
 
+
 @cocotb.test()
 async def main_test(dut):
     """Try accessing the design."""
