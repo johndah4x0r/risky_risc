@@ -2,7 +2,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
--- implementation of a direct-mapped cache
+-- implementation of a dumb direct-mapped cache
 entity inner_cache is
     generic (
         OFFSET_WIDTH : natural := 6;    -- width of offset in bits (determines line width in bytes)
@@ -39,17 +39,12 @@ architecture behavioral of inner_cache is
     alias addr_tag : unsigned(TAG_WIDTH-1 downto 0) is addr(ADDR_WIDTH-1 downto ADDR_WIDTH-TAG_WIDTH);
     alias addr_index : unsigned(INDEX_WIDTH-1 downto 0) is addr(ADDR_WIDTH-TAG_WIDTH-1 downto ADDR_WIDTH-TAG_WIDTH-INDEX_WIDTH);
 begin
-    process(clk, reset, write_enable)
+    clocked: process(clk)
     begin
         if rising_edge(clk) then
             if reset = '1' then
                 tags <= (others => (others => '0'));
                 cache <= (others => (others => '0'));
-            elsif write_enable = '0' then
-                -- perform read, if the cache line is present
-                if tags(to_integer(addr_index)) = addr_tag then
-                    data_out <= cache(to_integer(addr_index));
-                end if;
             elsif write_enable = '1' then
                 -- perform in-place overwrite
                 -- (that's the cost of direct mapping)
@@ -61,4 +56,10 @@ begin
 
     -- make presence combinational
     present <= '1' when tags(to_integer(addr_index)) = addr_tag else '0';
+    
+    -- make reads combinational by implementing write-through
+    data_out <= 
+        data_in when write_enable = '1' else 
+        cache(to_integer(addr_index)) when tags(to_integer(addr_index)) = addr_tag else
+        (others => '0');
 end architecture behavioral;

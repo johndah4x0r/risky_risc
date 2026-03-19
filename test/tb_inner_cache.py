@@ -8,6 +8,7 @@ from cocotb.clock import Clock
 TIME_UNIT = "ns"
 CLOCK_PERIOD = 10
 
+
 @cocotb.test()
 async def main_test(dut):
     """Try accessing the design."""
@@ -30,10 +31,14 @@ async def main_test(dut):
         dut.addr.value = ((2 * i) << 12) | (i << 6)
         dut.data_in.value = i
         dut.write_enable.value = 1
+
+    await Timer(4 * CLOCK_PERIOD, unit=TIME_UNIT)
+
+    for i in range(8):
         await RisingEdge(dut.clk)
+        dut.addr.value = ((2 * i) << 12) | (i << 6)
         dut.data_in.value = 0
         dut.write_enable.value = 0
 
     await Timer(8 * CLOCK_PERIOD, unit=TIME_UNIT)
     dut._log.info("Test done")
-
